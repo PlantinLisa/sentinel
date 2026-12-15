@@ -1,0 +1,70 @@
+# ========================================
+# Python virtual environments
+# ========================================
+
+.venv/
+venv/
+env/
+
+# ========================================
+# Python cache and compiled files
+# ========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ========================================
+# Environment variables and secrets
+# ========================================
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ========================================
+# Sentinel runtime data
+# ========================================
+
+/reports/
+/logs/
+/data/
+
+# ========================================
+# Local configuration
+# ========================================
+
+config.local.json
+config.local.toml
+
+# ========================================
+# Testing and code quality
+# ========================================
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ========================================
+# Build and distribution
+# ========================================
+
+build/
+dist/
+*.egg-info/
+
+# ========================================
+# Editors and operating systems
+# ========================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
