@@ -421,3 +421,46 @@ def get_network_traffic() -> dict[str, dict[str, int]] | None:
         }
 
     return traffic
+
+
+# ========================================
+# NETWORK SPEED CALCULATION
+# ========================================
+
+
+def calculate_network_speed(
+    previous: dict[str, dict[str, int]],
+    current: dict[str, dict[str, int]],
+    elapsed: float,
+) -> dict[str, dict[str, float]]:
+    """Calculate upload and download speeds in bytes per second."""
+
+    speeds: dict[str, dict[str, float]] = {}
+
+    # Prevent division by zero or invalid time intervals
+    if elapsed <= 0:
+        return speeds
+
+    for name, stats in current.items():
+        # Skip newly detected interfaces
+        if name not in previous:
+            continue
+
+        previous_stats = previous[name]
+
+        # Calculate transferred bytes
+        sent_difference = stats["bytes_sent"] - previous_stats["bytes_sent"]
+
+        received_difference = stats["bytes_received"] - previous_stats["bytes_received"]
+
+        # Skip interfaces with reset traffic counters
+        if sent_difference < 0 or received_difference < 0:
+            continue
+
+        # Calculate the average transfer rate
+        speeds[name] = {
+            "upload": sent_difference / elapsed,
+            "download": received_difference / elapsed,
+        }
+
+    return speeds

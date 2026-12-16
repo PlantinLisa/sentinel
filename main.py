@@ -6,6 +6,7 @@ from rich.panel import Panel
 
 from sentinel.ui.banner import display_banner
 from sentinel.ui.menu import display_menu, MENU_OPTIONS
+from sentinel.ui.live_dashboard import display_live_dashboard
 
 
 # ========================================
@@ -65,8 +66,12 @@ def main() -> None:
             if choice == "00":
                 break
 
-            # Validate the selected menu option
-            if choice in menu_options:
+            # Open the system monitoring dashboard
+            elif choice == "01":
+                display_live_dashboard()
+
+            # Display placeholders for unfinished modules
+            elif choice in menu_options:
                 display_placeholder(
                     console,
                     menu_options[choice],

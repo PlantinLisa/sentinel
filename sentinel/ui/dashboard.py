@@ -439,7 +439,7 @@ def create_battery_panel() -> Panel:
 # ========================================
 
 
-def format_data_size(size: int | None) -> str:
+def format_data_size(size: int | float | None) -> str:
     """Convert bytes into a human-readable data size."""
 
     if size is None or size < 0:
@@ -464,21 +464,30 @@ def format_data_size(size: int | None) -> str:
 # ========================================
 
 
-def create_network_panel() -> Panel:
-    """Create a panel containing local network statistics."""
+def create_network_panel(
+    speeds: dict[str, dict[str, float]] | None = None,
+) -> Panel:
+    """Display network traffic totals or live transfer speeds."""
 
     # Collect network information
     interfaces = get_network_info()
-    traffic = get_network_traffic()
+
+    # Determine the active display mode
+    speed_mode = speeds is not None
+
+    # Only collect traffic totals when required
+    traffic = None if speed_mode else get_network_traffic()
+
+    title = "Network — Live Speed" if speed_mode else "Network — Total Traffic"
 
     # Handle unavailable network information
     if interfaces is None:
         return Panel(
             Text("Network information unavailable.", style="dim"),
-            title="Network",
+            title=title,
             title_align="left",
             border_style=BORDER_COLOR,
-            padding=(0, 2),
+            padding=(0, 1),
         )
 
     # Create the network table
@@ -492,10 +501,15 @@ def create_network_panel() -> Panel:
     table.add_column("Interface", style="bold white")
     table.add_column("Status")
     table.add_column("IPv4")
-    table.add_column("Sent", justify="right")
-    table.add_column("Received", justify="right")
 
-    # Process each network interface
+    # Adjust column headers based on display mode
+    if speed_mode:
+        table.add_column("↑ Upload", justify="right")
+        table.add_column("↓ Download", justify="right")
+    else:
+        table.add_column("Sent", justify="right")
+        table.add_column("Received", justify="right")
+
     for name, info in interfaces.items():
         # Determine interface status
         if info["is_up"] is True:
@@ -507,7 +521,7 @@ def create_network_panel() -> Panel:
         else:
             status = Text("N/A", style="dim")
 
-        # Extract the first available IPv4 address
+        # Extract the first IPv4 address
         ipv4 = info.get("ipv4")
         ip_address = "N/A"
 
@@ -517,12 +531,35 @@ def create_network_panel() -> Panel:
             if isinstance(first_address, dict):
                 ip_address = str(first_address.get("address") or "N/A")
 
-        # Retrieve interface traffic counters
-        interface_traffic = traffic.get(name, {}) if traffic is not None else {}
+        # Display live network speeds
+        if speeds is not None:
+            speed = speeds.get(name)
 
-        sent = format_data_size(interface_traffic.get("bytes_sent"))
+            if speed is not None:
+                upload = format_data_size(speed["upload"])
+                download = format_data_size(speed["download"])
 
-        received = format_data_size(interface_traffic.get("bytes_received"))
+                sent = Text(
+                    f"{upload}/s",
+                    style="yellow",
+                )
+
+                received = Text(
+                    f"{download}/s",
+                    style="green",
+                )
+
+            else:
+                sent = Text("N/A", style="dim")
+                received = Text("N/A", style="dim")
+
+        # Display cumulative traffic statistics
+        else:
+            interface_traffic = traffic.get(name, {}) if traffic is not None else {}
+
+            sent = Text(format_data_size(interface_traffic.get("bytes_sent")))
+
+            received = Text(format_data_size(interface_traffic.get("bytes_received")))
 
         # Add interface information to the table
         table.add_row(
@@ -535,7 +572,7 @@ def create_network_panel() -> Panel:
 
     return Panel(
         table,
-        title="Network",
+        title=title,
         title_align="left",
         border_style=BORDER_COLOR,
         padding=(0, 1),
@@ -547,7 +584,10 @@ def create_network_panel() -> Panel:
 # ========================================
 
 
-def create_dashboard(console: Console) -> Group:
+def create_dashboard(
+    console: Console,
+    speeds: dict[str, dict[str, float]] | None = None,
+) -> Group:
     """Build a responsive system overview dashboard."""
 
     # Create the dashboard title
@@ -563,7 +603,7 @@ def create_dashboard(console: Console) -> Group:
     memory_panel = create_memory_panel()
     storage_panel = create_storage_panel()
     battery_panel = create_battery_panel()
-    network_panel = create_network_panel()
+    network_panel = create_network_panel(speeds)
 
     # Use two columns on wider terminals
     if console.width >= 130:
