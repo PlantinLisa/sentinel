@@ -1,0 +1,13 @@
+{
+    "venvPath": ".",
+    "venv": ".venv",
+    "include": [
+        "sentinel",
+        "tests",
+        "main.py"
+    ],
+    "exclude": [
+        ".venv",
+        "**/__pycache__"
+    ]
+}
